@@ -1,3 +1,5 @@
+package leakscanner;
+
 import com.sun.source.tree.*;
 import com.sun.source.util.*;
 import javax.tools.*;
@@ -9,7 +11,6 @@ import java.util.*;
 
 /**
  * Finds connections, statements and result sets that may never be closed.
- *
  * Run (JDK 11+):  java LeakScanner.java <projectDir> [--csv=report.csv] [--acquire=getDb,openConn]
  */
 public class LeakScanner {

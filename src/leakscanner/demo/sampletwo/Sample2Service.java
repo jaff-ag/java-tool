@@ -1,4 +1,4 @@
-package demo.sampletwo;
+package leakscanner.demo.sampletwo;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
