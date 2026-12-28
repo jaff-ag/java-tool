@@ -1,4 +1,4 @@
-# leakscanner.LeakScanner
+# LeakScanner
 
 A single-file Java tool that scans source code for database connections, statements and result sets that may be left unclosed.
 
