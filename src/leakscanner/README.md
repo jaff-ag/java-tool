@@ -12,7 +12,7 @@ The scanner only parses your source code. It does not run it, and it does not ne
 ## Usage
 
 ```bash
-java leakscanner.LeakScanner.java <projectDir> [--csv=report.csv] [--acquire=method1,method2]
+java LeakScanner.java <projectDir> [--csv=report.csv] [--acquire=method1,method2]
 ```
 
 | Option | Description |
@@ -24,9 +24,9 @@ java leakscanner.LeakScanner.java <projectDir> [--csv=report.csv] [--acquire=met
 Examples:
 
 ```bash
-java leakscanner.LeakScanner.java ./my-project
-java leakscanner.LeakScanner.java ./my-project --csv=report.csv
-java leakscanner.LeakScanner.java ./my-project --acquire=getDb,openConn
+java LeakScanner.java ./my-project
+java LeakScanner.java ./my-project --csv=report.csv
+java LeakScanner.java ./my-project --acquire=getDb,openConn
 ```
 
 Folders named `target`, `build`, `out`, `.git` and `node_modules` are skipped, except those inside a `src` folder.

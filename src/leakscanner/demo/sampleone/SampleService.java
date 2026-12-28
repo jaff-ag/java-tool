@@ -7,7 +7,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import javax.sql.DataSource;
 
-/** Test data for leakscanner.LeakScanner. The comment above each method says what the scanner should report. */
+/** Test data for LeakScanner. The comment above each method says what the scanner should report. */
 public class SampleService {
 
     private final DataSource ds;
