@@ -12,6 +12,7 @@ import java.util.*;
 /**
  * Finds connections, statements and result sets that may never be closed.
  * Run (JDK 11+):  java LeakScanner.java <projectDir> [--csv=report.csv] [--acquire=getDb,openConn]
+ *                                    [--close=DatabaseUtility.clear]
  */
 public class LeakScanner {
 
@@ -30,6 +31,9 @@ public class LeakScanner {
             ACQUIRE.put(m, Severity.LOW);
     }
     static final Set<String> ACQUIRE_CLASSES = new HashSet<>(Arrays.asList("Socket", "ServerSocket", "Jedis"));
+
+    /** Extra closing methods from --close, as "method" or "Class.method". */
+    static final Set<String> CLOSERS = new HashSet<>();
 
     static final class Finding {
         final Severity severity; final String file; final long line; final String method, code, problem;
@@ -66,7 +70,10 @@ public class LeakScanner {
                     && isVar(((MemberSelectTree) select).getExpression())
                     && (called.equals("close") || called.equals("disconnect"));
             // Helpers such as DbUtils.closeQuietly(conn) or releaseConnection(conn, ds)
-            boolean helper = called.matches("(?i)(close|release|return|free).*")
+            String full = select.toString();
+            boolean named = called.matches("(?i)(close|release|return|free).*")
+                    || CLOSERS.stream().anyMatch(c -> c.equals(called) || full.equals(c) || full.endsWith("." + c));
+            boolean helper = named
                     && t.getArguments().stream().anyMatch(this::isVar);
             if (direct || helper) {
                 if (Boolean.TRUE.equals(inFinally)) closedInFinally = true; else closedElsewhere = true;
@@ -234,10 +241,12 @@ public class LeakScanner {
             if (a.startsWith("--csv=")) csvFile = Paths.get(a.substring(6));
             else if (a.startsWith("--acquire="))
                 for (String m : a.substring(10).split(",")) ACQUIRE.put(m.trim(), Severity.HIGH);
+            else if (a.startsWith("--close="))
+                for (String m : a.substring(8).split(",")) CLOSERS.add(m.trim());
             else root = Paths.get(a);
         }
         if (root == null || !Files.exists(root)) {
-            System.err.println("Usage: java LeakScanner.java <projectDir> [--csv=report.csv] [--acquire=m1,m2]");
+            System.err.println("Usage: java LeakScanner.java <projectDir> [--csv=report.csv] [--acquire=m1,m2] [--close=Class.method,m2]");
             System.exit(2);
         }
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();

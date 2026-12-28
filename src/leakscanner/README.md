@@ -12,7 +12,7 @@ The scanner only parses your source code. It does not run it, and it does not ne
 ## Usage
 
 ```bash
-java LeakScanner.java <projectDir> [--csv=report.csv] [--acquire=method1,method2]
+java LeakScanner.java <projectDir> [--csv=report.csv] [--acquire=method1,method2] [--close=Class.method]
 ```
 
 | Option | Description |
@@ -20,6 +20,7 @@ java LeakScanner.java <projectDir> [--csv=report.csv] [--acquire=method1,method2
 | `<projectDir>` | Folder to scan, including subfolders |
 | `--csv=<file>` | Also save the findings to a CSV file |
 | `--acquire=<names>` | Comma-separated names of your own methods that open a connection. Findings are reported as HIGH |
+| `--close=<names>` | Comma-separated names of your own methods that close a resource, as `method` or `Class.method` |
 
 Examples:
 
@@ -27,6 +28,7 @@ Examples:
 java LeakScanner.java ./my-project
 java LeakScanner.java ./my-project --csv=report.csv
 java LeakScanner.java ./my-project --acquire=getDb,openConn
+java LeakScanner.java ./my-project --close=DatabaseUtility.clear
 ```
 
 Folders named `target`, `build`, `out`, `.git` and `node_modules` are skipped, except those inside a `src` folder.
@@ -62,7 +64,7 @@ If a file cannot be fully parsed, the scanner prints a `WARNING` line. Check tha
 
 - The resource is used in try-with-resources
 - `close()` or `disconnect()` is called on it inside `finally`
-- It is passed inside `finally` to a helper whose name starts with `close`, `release`, `return` or `free`
+- It is passed inside `finally` to a helper whose name starts with `close`, `release`, `return` or `free`, or to a method listed in `--close`
 
 ## How to fix a finding
 
@@ -70,12 +72,12 @@ Use try-with-resources:
 
 ```java
 try (Connection conn = ds.getConnection();
-     PreparedStatement ps = conn.prepareStatement(sql);
-     ResultSet rs = ps.executeQuery()) {
-    while (rs.next()) {
+PreparedStatement ps = conn.prepareStatement(sql);
+ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
         // read the row
-    }
-}
+        }
+        }
 ```
 
 ## Limitations
